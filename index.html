@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIXA Chat Room</title>
+  <script type="module">
+    // Firebase v9
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAk-K4OpybUDsFfGBdTl2h12nIBI_8mab4",
+      authDomain: "fixaxiterzweb.firebaseapp.com",
+      databaseURL: "https://fixaxiterzweb-default-rtdb.firebaseio.com",
+      projectId: "fixaxiterzweb",
+      storageBucket: "fixaxiterzweb.firebasestorage.app",
+      messagingSenderId: "724545824906",
+      appId: "1:724545824906:web:e3058b5697062e0ceee573",
+      measurementId: "G-1P6VVHGPT0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const chatRef = ref(db, "chat_public");
+
+    let username = "";
+
+    document.getElementById("startBtn").onclick = () => {
+      const nameInput = document.getElementById("usernameInput").value.trim();
+      if (nameInput !== "") {
+        username = nameInput;
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("chatBox").style.display = "flex";
+        document.getElementById("messageInput").focus();
+      }
+    };
+
+    document.getElementById("sendBtn").onclick = () => {
+      const msg = document.getElementById("messageInput").value.trim();
+      if (msg !== "") {
+        const time = new Date().toLocaleTimeString();
+        push(chatRef, {
+          name: username,
+          message: msg,
+          time: time
+        });
+        document.getElementById("messageInput").value = "";
+      }
+    };
+
+    onChildAdded(chatRef, (data) => {
+      const chat = data.val();
+      const msgEl = document.createElement("div");
+      msgEl.classList.add("message");
+      msgEl.innerHTML = `
+        <div class="meta">
+          <span class="name">${chat.name}</span>
+          <span class="time">${chat.time}</span>
+        </div>
+        <div class="text">${chat.message}</div>
+      `;
+      document.getElementById("messages").appendChild(msgEl);
+      msgEl.scrollIntoView();
+    });
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    h1 {
+      color: #f00;
+      text-shadow: 0 0 10px #f00;
+      margin-top: 20px;
+    }
+
+    #loginBox, #chatBox {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 30px;
+    }
+
+    #loginBox input, #chatBox input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      background: #111;
+      border: 2px solid #f00;
+      color: #fff;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    #loginBox button, #chatBox button {
+      width: 100%;
+      padding: 10px;
+      background: #f00;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #loginBox button:hover, #chatBox button:hover {
+      background: #c00;
+    }
+
+    #chatBox {
+      display: none;
+      flex-direction: column;
+    }
+
+    #messages {
+      background: #111;
+      border: 1px solid #333;
+      padding: 10px;
+      height: 400px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+
+    .message {
+      background: #1a1a1a;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-left: 4px solid #f00;
+      border-radius: 8px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .name {
+      font-weight: bold;
+      color: #f00;
+    }
+
+    .time {
+      color: #888;
+    }
+
+    .text {
+      font-size: 15px;
+      color: #eee;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(5px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    @media (max-width: 600px) {
+      #messages {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 CHAT ROOM 🔥</h1>
+
+  <div id="loginBox">
+    <input type="text" id="usernameInput" placeholder="Masukkan nama kamu..." />
+    <button id="startBtn">Masuk Chat</button>
+  </div>
+
+  <div id="chatBox">
+    <div id="messages"></div>
+    <input type="text" id="messageInput" placeholder="Tulis pesan..."/>
+    <button id="sendBtn">Kirim</button>
+  </div>
+</body>
+</html>
